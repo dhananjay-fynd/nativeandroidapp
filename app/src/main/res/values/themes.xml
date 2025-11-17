@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Nativeandroidapp" parent="Theme.AppCompat.Light.NoActionBar" />
+
+    <style name="Theme.Nativeandroidapp.NoActionBar" parent="Theme.Nativeandroidapp">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+</resources>
