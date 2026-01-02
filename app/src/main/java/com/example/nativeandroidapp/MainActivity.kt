@@ -35,7 +35,8 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     MainContent(
                         modifier = Modifier.padding(innerPadding),
-                        onOpenRn = { openFashionFactoryRn() }
+                        onOpenRn = { openFashionFactoryRn() },
+                        onOpenRnVersionCheck = { openRNVersionCheck() }
                     )
                 }
             }
@@ -43,24 +44,31 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFashionFactoryRn() {
-        // Start the FashionFactory React Native Activity
+        // WebViewActivity temporarily disabled - testing RNVersionCheck only
+        Log.d(TAG, "WebViewActivity disabled for RN 0.82.1 testing")
+        // TODO: Re-enable when switching back to RN 0.71.19 modules
+        // val intent = Intent(this, WebViewActivity::class.java)
+        // startActivity(intent)
+    }
+
+    private fun openRNVersionCheck() {
+        // Start the RNVersionCheck React Native Activity (RN 0.83.1)
         try {
-            val intent = Intent(this, FashionFactoryActivity::class.java)
-            // If you want to pass initial props:
-            // val extras = AndroidBundle().apply {
-            //     putString("initialScreen", "home")
-            // }
-            // intent.putExtras(extras)
+            val intent = Intent(this, RNVersionCheckActivity::class.java)
             startActivity(intent)
-            Log.d(TAG, "FashionFactoryActivity started successfully")
+            Log.d(TAG, "RNVersionCheckActivity started successfully")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start FashionFactoryActivity", e)
+            Log.e(TAG, "Failed to start RNVersionCheckActivity", e)
         }
     }
 }
 
 @Composable
-fun MainContent(modifier: Modifier = Modifier, onOpenRn: () -> Unit) {
+fun MainContent(
+    modifier: Modifier = Modifier,
+    onOpenRn: () -> Unit,
+    onOpenRnVersionCheck: () -> Unit
+) {
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
@@ -68,7 +76,10 @@ fun MainContent(modifier: Modifier = Modifier, onOpenRn: () -> Unit) {
     ) {
         Text(text = "Hello Android!")
         Button(onClick = onOpenRn) {
-            Text(text = "Open RN Fullscreen")
+            Text(text = "Open RN 0.71.19 (WebView)")
+        }
+        Button(onClick = onOpenRnVersionCheck) {
+            Text(text = "Open RN 0.83.1 (Latest)")
         }
     }
 }
@@ -77,6 +88,6 @@ fun MainContent(modifier: Modifier = Modifier, onOpenRn: () -> Unit) {
 @Composable
 fun GreetingPreview() {
     NativeandroidappTheme {
-        MainContent(onOpenRn = {})
+        MainContent(onOpenRn = {}, onOpenRnVersionCheck = {})
     }
 }

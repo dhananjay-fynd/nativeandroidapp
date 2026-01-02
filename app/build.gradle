@@ -20,6 +20,7 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // Add build config fields for React Native
+        // DISABLED for RN 0.82.1 - ReactInstanceManager doesn't work with New Architecture
         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", "false"
         buildConfigField "boolean", "IS_HERMES_ENABLED", "true"
     }
@@ -40,6 +41,14 @@ android {
     buildFeatures {
         compose true
         buildConfig true
+    }
+
+    // Configure NDK to build the feature flags stub library
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            // Use default CMake version from Android SDK
+        }
     }
 
     // Split APKs by ABI to reduce APK size
@@ -73,14 +82,50 @@ android {
 }
 
 dependencies {
-    // Local AAR dependency - contains ALL React Native code and native libs
-    implementation files("libs/fashionfactorylib-release.aar")
+    // Local AAR dependencies - contains ALL React Native code and native libs
+    // Temporarily commented out to avoid bundle conflict - both AARs have index.android.bundle
+    // implementation files("libs/fashionfactorylib-release.aar")
+    // implementation files("libs/webviewlib-release.aar")
 
-    // React Native runtime - needed for ReactApplication and other base classes
-    implementation("com.facebook.react:react-android:0.71.19")
-    implementation("com.facebook.react:hermes-android:0.71.19")
-    implementation "com.facebook.soloader:soloader:0.10.4"
-    implementation "com.facebook.fbjni:fbjni:0.3.0"
+    // RNVersionCheck (React Native 0.83.1 AAR, but using 0.82.1 runtime) - DISABLED
+    // Note: RN 0.83.0/0.83.1 hermes-android was NOT published to Maven Central (known bug)
+    // Using 0.82.1 which is the latest available version with Hermes published
+    // implementation files("libs/rnversionchecklib-release.aar")
+    // implementation("com.facebook.react:react-android:0.82.1")
+    // implementation("com.facebook.react:hermes-android:0.82.1")
+
+    // RNVersion076 (React Native 0.76.0 AAR)
+    // RN 0.76 works better with AAR integration - no feature flag JNI issues
+    implementation files("libs/rnversion076lib-release.aar")
+
+    // React Native runtime 0.76.0
+    implementation("com.facebook.react:react-android:0.76.0")
+    implementation("com.facebook.react:hermes-android:0.76.0")
+    implementation("com.facebook.soloader:soloader:0.11.0")
+    implementation("com.facebook.fbjni:fbjni:0.5.1")
+
+    // Exclude react-native-safe-area-context - version mismatch between RN 0.83.1 (5.5.2) and 0.82.1 runtime
+    // Not needed for basic RNVersionCheck test
+    // implementation(project(':react-native-safe-area-context')) {
+    //     exclude group: 'com.facebook.react', module: 'react-native'
+    // }
+
+    // Comment out old RN 0.71.19 native modules to avoid conflicts
+    // implementation(project(':react-native-webview')) {
+    //     exclude group: 'com.facebook.react', module: 'react-native'
+    // }
+    // implementation(project(':react-native-screens')) {
+    //     exclude group: 'com.facebook.react', module: 'react-native'
+    // }
+    // implementation(project(':react-native-gesture-handler')) {
+    //     exclude group: 'com.facebook.react', module: 'react-native'
+    // }
+    // implementation(project(':react-native-community-geolocation')) {
+    //     exclude group: 'com.facebook.react', module: 'react-native'
+    // }
+
+    // Google Play Services (keep for future use)
+    implementation 'com.google.android.gms:play-services-location:21.1.0'
 
     // Core Android dependencies
     implementation "androidx.appcompat:appcompat:1.6.1"

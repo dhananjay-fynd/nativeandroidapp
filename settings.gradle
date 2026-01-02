@@ -14,14 +14,66 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        google()
+        // Priority 1: Maven Central (for React Native 0.83.1)
         mavenCentral()
+
+        // Priority 2: Google Maven
+        google()
+
+        // Priority 3: Other public repositories
         maven { url "https://www.jitpack.io" }
         maven {
             url "https://oss.sonatype.org/content/repositories/snapshots"
         }
+
+        // Priority 4: Local React Native node_modules (for older versions if needed)
+        maven {
+            url "${rootProject.projectDir}/../RNVersionCheck/node_modules/react-native/ReactAndroid"
+        }
+        maven {
+            url "${rootProject.projectDir}/../WebViewReactNative/node_modules/react-native/android"
+        }
+        maven {
+            url "${rootProject.projectDir}/../FashionFactory/node_modules/react-native/android"
+        }
+        maven {
+            url "${rootProject.projectDir}/../FashionFactory/node_modules/jsc-android/dist"
+        }
+
+        // REMOVED: TransistorSoft repository - causing DNS issues and not needed for RN 0.83.1
+        // maven {
+        //     url "https://maven.transistorsoft.com/releases"
+        // }
     }
 }
 
 rootProject.name = "nativeandroidapp"
 include ':app'
+
+// Commented out React Native modules to avoid version conflicts when testing RN 0.82.1/0.83.1
+// Uncomment these when switching back to RN 0.71.19 modules
+
+// Include react-native-webview from FashionFactory node_modules
+// include ':react-native-webview'
+// project(':react-native-webview').projectDir = new File(rootProject.projectDir, '../FashionFactory/node_modules/react-native-webview/android')
+
+// Include react-native-screens for React Navigation
+// include ':react-native-screens'
+// project(':react-native-screens').projectDir = new File(rootProject.projectDir, '../FashionFactory/node_modules/react-native-screens/android')
+
+// Include react-native-safe-area-context from RNVersionCheck (latest compatible version)
+// include ':react-native-safe-area-context'
+// project(':react-native-safe-area-context').projectDir = new File(rootProject.projectDir, '../RNVersionCheck/node_modules/react-native-safe-area-context/android')
+
+// Include react-native-gesture-handler for gestures (compatible v2.9.0)
+// include ':react-native-gesture-handler'
+// project(':react-native-gesture-handler').projectDir = new File(rootProject.projectDir, '../WebViewReactNative/node_modules/react-native-gesture-handler/android')
+
+// Include @react-native-community/geolocation for location services
+// include ':react-native-community-geolocation'
+// project(':react-native-community-geolocation').projectDir = new File(rootProject.projectDir, '../WebViewReactNative/node_modules/@react-native-community/geolocation/android')
+
+// react-native-background-geolocation: Requires commercial license for AAR builds
+// Works via Metro bundler in DEBUG mode (free for development)
+// include ':react-native-background-geolocation'
+// project(':react-native-background-geolocation').projectDir = new File(rootProject.projectDir, '../WebViewReactNative/node_modules/react-native-background-geolocation/android')

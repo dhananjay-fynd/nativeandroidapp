@@ -4,3 +4,49 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
 }
+
+// Set REACT_NATIVE_NODE_MODULES_DIR for react-native-screens
+ext {
+    REACT_NATIVE_NODE_MODULES_DIR = "${rootProject.projectDir}/../FashionFactory/node_modules/react-native"
+    // Point geolocation package to React Native android sources
+    reactNativeAndroidRoot = new File("${rootProject.projectDir}/../WebViewReactNative/node_modules/react-native/android")
+    // SDK versions for geolocation package
+    compileSdkVersion = 36
+    minSdkVersion = 21
+    targetSdkVersion = 36
+}
+
+// Substitute old react-native artifact with new react-android
+allprojects {
+    configurations.all {
+        resolutionStrategy.dependencySubstitution {
+            substitute module('com.facebook.react:react-native') using module('com.facebook.react:react-android:0.71.19')
+        }
+    }
+}
+
+// Set consistent JVM target and SDK versions for all subprojects
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty('android')) {
+            project.android {
+                compileSdkVersion 36
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_11
+                    targetCompatibility JavaVersion.VERSION_11
+                }
+                // Enable buildConfig for all modules
+                buildFeatures {
+                    buildConfig = true
+                }
+            }
+        }
+        if (project.hasProperty('kotlin')) {
+            project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions {
+                    jvmTarget = "11"
+                }
+            }
+        }
+    }
+}

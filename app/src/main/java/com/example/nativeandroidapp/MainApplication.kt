@@ -13,20 +13,25 @@ class MainApplication : Application(), ReactApplication {
         override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
 
         override fun getPackages(): List<ReactPackage> {
-            return listOf(
-                MainReactPackage()
-                // Note: Native modules (gesture handler, screens, safe area) must be
-                // linked separately or installed in the AAR
-            )
+            // WebViewActivity manages its own packages directly
+            // This is just for compatibility if needed elsewhere
+            return listOf(MainReactPackage())
         }
 
         override fun getJSMainModuleName(): String = "index"
     }
 
-    override fun getReactNativeHost(): ReactNativeHost = mReactNativeHost
+    // ReactApplication interface implementation
+    // Note: In RN 0.82+, this is a property, not a function
+    override val reactNativeHost: ReactNativeHost
+        get() = mReactNativeHost
 
     override fun onCreate() {
         super.onCreate()
         SoLoader.init(this, false)
+
+        // Prewarm temporarily disabled - ReactNativePreloader references old modules
+        // TODO: Re-enable when switching back to RN 0.71.19
+        // ReactNativePreloader.prewarm(this)
     }
 }
